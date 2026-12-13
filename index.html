@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS Quiz</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand" id="hdr-title">CS Quiz</div>
+    <div class="hdr-right" id="hdr-right"></div>
+  </header>
+
+  <main id="app" class="container"></main>
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Firebase (compat SDK, no build step needed) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script src="firebase-config.js"></script>
+  <!-- questions.js is loaded by script.js, only for the judge -->
+  <script src="script.js"></script>
+</body>
+</html>

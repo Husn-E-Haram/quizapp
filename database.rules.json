@@ -1,0 +1,65 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      "$code": {
+
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('judgeUid').val() === auth.uid) || data.child('judgeUid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['judgeUid', 'name', 'timer', 'total']) && (!data.exists() || newData.child('judgeUid').val() === data.child('judgeUid').val())"
+        },
+
+        "state": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === root.child('sessions').child($code).child('meta').child('judgeUid').val()"
+        },
+
+        "deck": {
+          ".read": "auth != null && auth.uid === root.child('sessions').child($code).child('meta').child('judgeUid').val()",
+          ".write": "auth != null && auth.uid === root.child('sessions').child($code).child('meta').child('judgeUid').val()"
+        },
+
+        "scores": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === root.child('sessions').child($code).child('meta').child('judgeUid').val()"
+        },
+
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('sessions').child($code).child('state').child('status').val() === 'lobby'",
+            ".validate": "newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24",
+            "name": {},
+            "joinedAt": {},
+            "$other": { ".validate": false }
+          }
+        },
+
+        "answers": {
+          ".read": "auth != null && auth.uid === root.child('sessions').child($code).child('meta').child('judgeUid').val()",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$q": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('sessions').child($code).child('players').child($uid).exists() && root.child('sessions').child($code).child('state').child('status').val() === 'question' && $q === ('' + root.child('sessions').child($code).child('state').child('index').val()) && now <= root.child('sessions').child($code).child('state').child('endsAt').val() + 1500",
+              ".validate": "newData.hasChildren(['choice'])",
+              "choice": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+
+        "answered": {
+          ".read": "auth != null",
+          "$uid": {
+            "$q": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('sessions').child($code).child('players').child($uid).exists() && root.child('sessions').child($code).child('state').child('status').val() === 'question' && $q === ('' + root.child('sessions').child($code).child('state').child('index').val()) && now <= root.child('sessions').child($code).child('state').child('endsAt').val() + 1500",
+              ".validate": "newData.val() === true"
+            }
+          }
+        }
+      }
+    }
+  }
+}
